@@ -1,4 +1,4 @@
-extends Node2D
+﻿extends Node2D
 ## Reskinned world: dusk sky, moon, towering ocean cliff with lighthouse,
 ## boathouse at its base (the defended structure), shore, surf and open ocean.
 ## All vector art drawn procedurally - nothing survives from the original.
@@ -8,9 +8,9 @@ var _t := 0.0
 
 # anchor lines (match original logic coordinates)
 const DEF_LINE_Y := 230.0   # outermost defense line (iron gate)
-const SHORE_Y0 := 330.0     # wet sand begins
-const SURF_Y := 395.0       # wave line
-const HOUSE := Rect2(195, 118, 110, 112)  # boathouse footprint
+const SHORE_Y0 := 320.0     # wet sand begins
+const SURF_Y := 385.0       # wave line
+const TOWER_X := 240.0      # lighthouse tower centre (the defended structure)
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -42,12 +42,11 @@ func _draw() -> void:
 			var cy := 40.0 + c * 34.0
 			_cloud(Vector2(cx, cy), 1.0 - c * 0.18)
 
-	# --- the great ocean cliff (behind boathouse) ---
+	# --- the great ocean cliff (behind the tower) ---
 	_cliff()
-	_lighthouse()
 
-	# --- boathouse at the cliff base (defended structure) ---
-	_boathouse()
+	# --- lighthouse tower: the defended structure, fisherman stands on its gallery ---
+	_tower()
 
 	# --- beach / wet sand ---
 	draw_rect(Rect2(0, SHORE_Y0, W, 70), Color("6d6152"))
@@ -110,49 +109,59 @@ func _cliff() -> void:
 	draw_circle(Vector2(120, 190), 16, Color(0, 0, 0, 0.55))
 	draw_circle(Vector2(460, 150), 12, Color(0, 0, 0, 0.5))
 
-func _lighthouse() -> void:
-	var base := Vector2(348, 60)
-	# tower
+func _tower() -> void:
+	# --- the lighthouse tower (fisherman's perch) ---
+	# rocky footing at the shore end
 	draw_colored_polygon(PackedVector2Array([
-		Vector2(base.x - 10, base.y), Vector2(base.x + 10, base.y),
-		Vector2(base.x + 6, base.y - 42), Vector2(base.x - 6, base.y - 42)]), Color("c8ccd2"))
-	for i in 3:
-		draw_rect(Rect2(base.x - 9 + i * 6.5, base.y - 40 + i * 12, 4, 10), Color("8b2f2f"))
+		Vector2(196, 246), Vector2(212, 228), Vector2(268, 228), Vector2(284, 246),
+		Vector2(276, 252), Vector2(204, 252)]), Color("2a323c"))
+	# trunk: tapering 64 -> 40 wide, base y 236 up to gallery y 118
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(208, 236), Vector2(272, 236), Vector2(260, 118), Vector2(220, 118)]), Color("d8dde4"))
+	# red bands
+	for i in 4:
+		var y0 := 224.0 - i * 28.0
+		var w_bot := 64.0 - i * 8.0
+		var w_top := 64.0 - (i + 1) * 8.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(TOWER_X - w_bot / 2, y0), Vector2(TOWER_X + w_bot / 2, y0),
+			Vector2(TOWER_X + w_top / 2, y0 - 12), Vector2(TOWER_X - w_top / 2, y0 - 12)]), Color("b8433c"))
+	# shading edge
+	draw_line(Vector2(262, 232), Vector2(255, 122), Color(0, 0, 0, 0.25), 4.0)
+	# door at the base (defenses stack in front of it)
+	draw_rect(Rect2(228, 198, 24, 38), Color("241b12"))
+	draw_rect(Rect2(230, 200, 20, 36), Color("5c4a33"))
+	draw_line(Vector2(240, 200), Vector2(240, 236), Color(0, 0, 0, 0.35), 2)
+	var glow := 0.75 + 0.25 * sin(_t * 2.2) if detail == 1 else 0.8
+	# small windows up the trunk
+	for wy in [168.0, 138.0]:
+		draw_rect(Rect2(236, wy, 8, 10), Color(1, 0.85, 0.5, glow * 0.9))
+		draw_rect(Rect2(236, wy, 8, 10), Color("3a2c1a"), false, 1.2)
+	# gallery deck (the fisherman stands here, y ~112)
+	draw_rect(Rect2(210, 108, 60, 9), Color("3d4750"))
+	draw_rect(Rect2(210, 108, 60, 3), Color("556270"))
+	for px in 7:  # railing
+		draw_line(Vector2(213 + px * 9, 108), Vector2(213 + px * 9, 96), Color("556270"), 1.6)
+	draw_line(Vector2(210, 96), Vector2(270, 96), Color("556270"), 2.0)
+	# watch room
+	draw_rect(Rect2(218, 84, 44, 24), Color("c8ccd2"))
+	draw_rect(Rect2(222, 88, 36, 12), Color("2e3f46"))
 	# lamp room
-	draw_rect(Rect2(base.x - 7, base.y - 56, 14, 14), Color("ffe9a8"))
-	draw_rect(Rect2(base.x - 8, base.y - 58, 16, 3), Color("2b2f36"))
-	draw_polygon(PackedVector2Array([Vector2(base.x - 8, base.y - 58), Vector2(base.x + 8, base.y - 58),
-		Vector2(base.x, base.y - 68)]), PackedColorArray([Color("2b2f36")]))
-	# sweeping beam
+	draw_rect(Rect2(222, 62, 36, 22), Color(1, 0.9, 0.55, glow))
+	draw_rect(Rect2(220, 60, 40, 4), Color("2b2f36"))
+	draw_rect(Rect2(220, 82, 40, 4), Color("2b2f36"))
+	# roof cone + finial
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(218, 60), Vector2(262, 60), Vector2(240, 44)]), Color("2b2f36"))
+	draw_line(Vector2(240, 44), Vector2(240, 34), Color("2b2f36"), 2.5)
+	draw_circle(Vector2(240, 33), 2.5, Color("b8433c"))
+	# sweeping beam from the lamp
 	if detail == 1:
 		var ang := _t * 0.7
-		var dir := Vector2(cos(ang), -abs(sin(ang)) * 0.35 - 0.05)
+		var dir := Vector2(cos(ang), abs(sin(ang)) * 0.25 + 0.08)
 		if dir.x < 0: dir.x = -dir.x
-		var tip := base + dir.normalized() * 900.0
-		draw_line(Vector2(base.x, base.y - 49), tip, Color(1, 0.95, 0.75, 0.05), 34.0)
-		draw_line(Vector2(base.x, base.y - 49), tip, Color(1, 0.95, 0.75, 0.08), 14.0)
+		var tip := Vector2(240, 72) + dir.normalized() * 900.0
+		draw_line(Vector2(240, 72), tip, Color(1, 0.95, 0.75, 0.06), 40.0)
+		draw_line(Vector2(240, 72), tip, Color(1, 0.95, 0.75, 0.09), 16.0)
 
-func _boathouse() -> void:
-	var r := HOUSE
-	# walls (weathered timber)
-	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, r.size.y - 26), Color("4a3b2d"))
-	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, r.size.y - 26), Color(0, 0, 0, 0.12), false, 2)
-	for i in 7:  # planks
-		draw_line(Vector2(r.position.x, r.position.y + 34 + i * 12), Vector2(r.position.x + r.size.x, r.position.y + 34 + i * 12), Color(0, 0, 0, 0.2), 1.5)
-	# pitched roof
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(r.position.x - 12, r.position.y + 28), Vector2(r.position.x + r.size.x / 2, r.position.y - 8),
-		Vector2(r.position.x + r.size.x + 12, r.position.y + 28)]), Color("2e3f46"))
-	# big boathouse door (defenses stack in front of this)
-	draw_rect(Rect2(r.position.x + 33, r.position.y + 52, 44, 60), Color("241b12"))
-	draw_rect(Rect2(r.position.x + 35, r.position.y + 54, 40, 58), Color("5c4a33"))
-	draw_line(Vector2(r.position.x + 55, r.position.y + 54), Vector2(r.position.x + 55, r.position.y + 112), Color(0, 0, 0, 0.35), 2)
-	# glowing window
-	var glow := 0.75 + 0.25 * sin(_t * 2.2) if detail == 1 else 0.8
-	draw_rect(Rect2(r.position.x + 10, r.position.y + 40, 15, 13), Color(1, 0.85, 0.5, glow))
-	draw_rect(Rect2(r.position.x + 10, r.position.y + 40, 15, 13), Color("3a2c1a"), false, 1.5)
-	draw_rect(Rect2(r.position.x + 84, r.position.y + 40, 15, 13), Color(1, 0.85, 0.5, glow * 0.9))
-	draw_rect(Rect2(r.position.x + 84, r.position.y + 40, 15, 13), Color("3a2c1a"), false, 1.5)
-	# stilts
-	for i in 4:
-		draw_rect(Rect2(r.position.x + 6 + i * 32, r.position.y + 92, 5, 20), Color("33281c"))
+

@@ -44,6 +44,10 @@ var speak_timer := 0
 var wound_stage := {}           # part -> 0..2
 var game: Node = null           # set by spawner
 
+# rig is drawn ~194 local px tall; this constant matches the original's on-screen
+# proportions (creatures ~80-125 px at spawn, ~35-55 px at the defense line)
+const RIG_SCALE := 0.27
+
 func setup(type: int, g: Node) -> void:
 	enemy_type = type
 	game = g
@@ -64,7 +68,7 @@ func setup(type: int, g: Node) -> void:
 	_apply_scale()
 
 func _apply_scale() -> void:
-	scale = Vector2.ONE * size_factor * _vis()
+	scale = Vector2.ONE * size_factor * _vis() * RIG_SCALE
 
 func _vis() -> float:
 	return 1.0 - (max_y - position.y) / max_y if max_y > 0.0 else 1.0

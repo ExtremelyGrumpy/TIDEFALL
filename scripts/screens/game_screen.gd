@@ -47,7 +47,7 @@ func _ready() -> void:
 	enemies_node = Node2D.new()
 	add_child(enemies_node)
 	player = PlayerDraw.new()
-	player.position = Vector2(player_x, 392)
+	player.position = Vector2(player_x, 112)  # stands on the lighthouse gallery
 	add_child(player)
 	fx_node = _Fx.new()
 	fx_node.game = self
@@ -119,10 +119,10 @@ func _reload_weapons() -> void:
 
 func _move_player() -> void:
 	var m := get_global_mouse_position()
-	if m.x < player_x - 40 and player_x > 225:
+	if m.x < player_x - 40 and player_x > 222:
 		player_x -= 1.0
 		player_facing = -1
-	elif m.x > player_x + 40 and player_x < 275:
+	elif m.x > player_x + 40 and player_x < 260:
 		player_x += 1.0
 		player_facing = 1
 	else:
@@ -190,7 +190,7 @@ func _show_shot(m: Vector2, wf: int) -> void:
 	if p[Globals.PW0 + widx] == 0:
 		p[Globals.PRW1 + (wf - 1) * 2] = 0
 	Audio.sfx("fire_%d" % widx, -2.0, 0.08)
-	var tip := player.position + Vector2(24.0 * (1 if m.x >= player_x else -1), -42)
+	var tip := player.position + Vector2(24.0 * (1 if m.x >= player_x else -1), -30)
 	if widx < 7:
 		tracers.append({"from": tip, "to": m, "life": 0.16})
 		# hit test enemies, topmost depth first (later children draw on top)

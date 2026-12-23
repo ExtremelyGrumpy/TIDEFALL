@@ -29,7 +29,7 @@ func _run() -> void:
 	# --- 2. force one creature, click-shot it ---
 	var e: Node = _force_enemy(game)
 	var hp0: float = e.health
-	game._show_shot(e.position + Vector2(0, -80), 1)
+	game._show_shot(e.to_global(Vector2(0, -70)), 1)  # torso, rig-local
 	if e.health >= hp0:
 		_fail("shot did no damage")
 		return

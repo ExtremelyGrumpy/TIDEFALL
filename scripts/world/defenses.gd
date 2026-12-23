@@ -34,7 +34,7 @@ func _draw() -> void:
 		_crabs(p[Globals.PDAR])
 
 func _draw_bar(i: int, hp: float, maxhp: float) -> void:
-	var y: float = ANCHOR_Y[i] - (58.0 if i == 0 else 18.0)
+	var y: float = ANCHOR_Y[i] - (25.0 if i == 0 else 18.0)
 	var w := 54.0
 	var pct: float = clampf(hp / maxhp, 0.0, 1.0)
 	draw_rect(Rect2(CENTRE_X - w / 2 - 1, y - 1, w + 2, 6), Color(0, 0, 0, 0.55))

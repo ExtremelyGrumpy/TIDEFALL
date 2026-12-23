@@ -18,8 +18,10 @@ Audio="*res://scripts/audio_manager.gd"
 
 [display]
 
-window/size/viewport_width=1100
-window/size/viewport_height=800
+window/size/viewport_width=550
+window/size/viewport_height=400
+window/size/window_width_override=1100
+window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
