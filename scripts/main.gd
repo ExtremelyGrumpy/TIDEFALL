@@ -9,7 +9,13 @@ var current: Node = null
 func _ready() -> void:
 	randomize()
 	Globals.load_options()
-	goto_title()
+	goto_preloader()
+
+func goto_preloader() -> void:
+	_clear()
+	current = preload("res://scripts/screens/preloader_screen.gd").new()
+	current.main = self
+	add_child(current)
 	if "--smoke" in OS.get_cmdline_user_args():
 		var smoke := Node.new()
 		smoke.set_script(preload("res://scripts/dev/smoke_test.gd"))

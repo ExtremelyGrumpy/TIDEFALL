@@ -6,12 +6,49 @@ var _sfx := {}
 var _music := {}
 var _music_player: AudioStreamPlayer
 var _current_music := ""
+var _pending: Array[String] = []
+var _loading_started := false
 
 func _ready() -> void:
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = "Master"
 	add_child(_music_player)
-	_load_dir()
+
+# --- threaded loading (drives the preloader's real percent) ---
+func begin_threaded_load() -> void:
+	if _loading_started:
+		return
+	_loading_started = true
+	var dir := DirAccess.open("res://audio")
+	if dir == null:
+		return
+	for f in dir.get_files():
+		if f.ends_with(".wav"):
+			_pending.append("res://audio/" + f)
+			ResourceLoader.load_threaded_request("res://audio/" + f)
+
+func load_progress() -> float:
+	if _pending.is_empty():
+		return 1.0
+	var done := 0
+	for path in _pending:
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			done += 1
+	return float(done) / float(_pending.size())
+
+func finish_load() -> void:
+	for path in _pending:
+		var stream: AudioStream = ResourceLoader.load_threaded_get(path)
+		if stream is AudioStreamWAV:
+			var name := path.get_file().get_basename()
+			if FileAccess.file_exists(path.get_basename() + ".loop"):
+				stream = stream.duplicate()
+				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				stream.loop_begin = 0
+				stream.loop_end = stream.data.size() / 2
+			_music[name] = stream
+			_sfx[name] = stream
+	_pending.clear()
 
 func _load_dir() -> void:
 	var dir := DirAccess.open("res://audio")
