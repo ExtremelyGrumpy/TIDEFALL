@@ -1,5 +1,5 @@
-extends Control
-## Title screen — new game / continue / instructions / options.
+﻿extends Control
+## Title screen â€” new game / continue / instructions / options.
 
 var main: Node = null
 var panel: Control = null
@@ -7,7 +7,7 @@ var panel: Control = null
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := preload("res://scripts/world/background.gd").new()
-	bg.detail = 0
+	bg.detail = Globals.opt_detail
 	add_child(bg)
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.35)
@@ -111,7 +111,7 @@ func _show_options() -> void:
 		panel.add_child(b)
 
 	var det := Button.new()
-	det.text = "DETAIL: %s" % ("HIGH (waves, birds, beam)" if Globals.opt_detail == 2 else "LOW")
+	det.text = "DETAIL: %s" % ("COMPLEX (waves, drifting sky)" if Globals.opt_detail == 2 else "SIMPLE")
 	det.custom_minimum_size = Vector2(0, 32)
 	det.pressed.connect(func():
 		Audio.sfx("click")
@@ -119,6 +119,17 @@ func _show_options() -> void:
 		Globals.save_options()
 		_show_options())
 	panel.add_child(det)
+
+	var qual := Button.new()
+	qual.text = "QUALITY: %s" % ["LOW", "MEDIUM", "HIGH"][clampi(Globals.opt_quality, 0, 2)]
+	qual.custom_minimum_size = Vector2(0, 32)
+	qual.pressed.connect(func():
+		Audio.sfx("click")
+		Globals.opt_quality = (Globals.opt_quality + 1) % 3
+		Globals.apply_quality()
+		Globals.save_options()
+		_show_options())
+	panel.add_child(qual)
 
 	var mus := Button.new()
 	mus.text = "MUSIC: %s" % ("ON" if Globals.gbl_sound_music == 1 else "OFF")
@@ -158,3 +169,4 @@ func _build_info(text: String) -> void:
 	panel.add_child(l)
 	panel.add_child(_spacer(10))
 	_btn("BACK", _build)
+

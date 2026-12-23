@@ -1,5 +1,5 @@
-extends Control
-## Game over & victory — port of sprites 852/869 + tally (set_tally_values).
+﻿extends Control
+## Game over & victory â€” port of sprites 852/869 + tally (set_tally_values).
 
 var main: Node = null
 var is_win := false
@@ -7,7 +7,7 @@ var is_win := false
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := preload("res://scripts/world/background.gd").new()
-	bg.detail = 0
+	bg.detail = Globals.opt_detail
 	add_child(bg)
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.62 if not is_win else 0.35)
@@ -69,3 +69,4 @@ func _action(parent: Control, text: String, action: Callable) -> void:
 		Audio.sfx("click")
 		action.call())
 	parent.add_child(b)
+

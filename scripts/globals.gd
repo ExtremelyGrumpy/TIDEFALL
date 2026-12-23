@@ -88,6 +88,7 @@ var gbl_game_mode := "title"
 # options (persisted)
 var opt_difficulty := 2
 var opt_detail := 1
+var opt_quality := 1  # 0 LOW / 1 MEDIUM / 2 HIGH (original opt_quality)
 var gbl_sound_music := 1
 var gbl_sound_effects := 1
 
@@ -202,6 +203,7 @@ func save_options() -> void:
 	if f:
 		f.store_string(JSON.stringify({
 			"opt_difficulty": opt_difficulty, "opt_detail": opt_detail,
+			"opt_quality": opt_quality,
 			"gbl_sound_music": gbl_sound_music, "gbl_sound_effects": gbl_sound_effects,
 		}))
 
@@ -213,5 +215,12 @@ func load_options() -> void:
 	if typeof(d) == TYPE_DICTIONARY:
 		opt_difficulty = int(d.get("opt_difficulty", 2))
 		opt_detail = int(d.get("opt_detail", 1))
+		opt_quality = int(d.get("opt_quality", 1))
 		gbl_sound_music = int(d.get("gbl_sound_music", 1))
 		gbl_sound_effects = int(d.get("gbl_sound_effects", 1))
+	apply_quality()
+
+# original opt_quality (LOW/MEDIUM/HIGH) mapped to viewport MSAA
+func apply_quality() -> void:
+	var msaa := Viewport.MSAA_DISABLED if opt_quality == 0 else (Viewport.MSAA_2X if opt_quality == 1 else Viewport.MSAA_4X)
+	get_viewport().msaa_2d = msaa

@@ -177,6 +177,7 @@ func _input(event: InputEvent) -> void:
 	if m.distance_to(player.position + Vector2(0, -12)) < 14.0:
 		var widx: int = Globals.ar_player[Globals.PWP1 + (weapon_fired - 1) * 2]
 		if widx < 7:
+			Audio.sfx("suicide")
 			Globals.gbl_suicide = 1
 			Globals.gbl_game_over = 1
 	_show_shot(m, weapon_fired)
@@ -312,5 +313,6 @@ class _Mist extends Node2D:
 		for i in 5:
 			var a := 0.10 - i * 0.015
 			draw_rect(Rect2(0, 200 + i * 40, W, 60), Color(0.75, 0.85, 0.88, a))
+
 
 

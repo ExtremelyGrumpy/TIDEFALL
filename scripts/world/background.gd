@@ -14,7 +14,8 @@ const TOWER_X := 260.0      # original defense0 (mansion) centre
 
 func _process(delta: float) -> void:
 	_t += delta
-	if detail == 1:
+	# original sprite 84: complex mode rotates the moon and drifts clouds
+	if detail >= 1:
 		queue_redraw()
 
 func _draw() -> void:
@@ -29,11 +30,13 @@ func _draw() -> void:
 		var p := Vector2(fposmod(st[i * 2] + i * 37.0, W), st[i * 2 + 1])
 		var tw: float = 0.5 + 0.5 * sin(_t * 1.7 + i * 2.1) if detail == 1 else 0.8
 		draw_circle(p, 1.2, Color(1, 1, 1, 0.55 * tw))
-	# moon
-	draw_circle(Vector2(428, 56), 24, Color("e8ecf2"))
-	draw_circle(Vector2(421, 51), 20, Color("f5f7fa"))
-	draw_circle(Vector2(424, 53), 4.5, Color("d8dde6"))
-	draw_circle(Vector2(431, 60), 3.2, Color("d8dde6"))
+	# moon (slow rotation, like the original's moon._rotation += 0.01)
+	var moon_ang := _t * 0.3 if detail >= 1 else 0.0
+	var mv := Vector2(428, 56)
+	draw_circle(mv, 24, Color("e8ecf2"))
+	draw_circle(mv, 20, Color("f5f7fa"))
+	draw_circle(mv + Vector2(cos(moon_ang), sin(moon_ang)) * 7.0, 4.5, Color("d8dde6"))
+	draw_circle(mv + Vector2(cos(moon_ang + 2.1), sin(moon_ang + 2.1)) * 10.0, 3.2, Color("d8dde6"))
 	# drifting clouds
 	if detail == 1:
 		for c in 3:

@@ -14,6 +14,10 @@ func _ready() -> void:
 		var smoke := Node.new()
 		smoke.set_script(preload("res://scripts/dev/smoke_test.gd"))
 		add_child(smoke)
+	if "--bot" in OS.get_cmdline_user_args():
+		var bot := Node.new()
+		bot.set_script(preload("res://scripts/dev/bot_test.gd"))
+		add_child(bot)
 	if "--shots" in OS.get_cmdline_user_args():
 		var shots := Node.new()
 		shots.set_script(preload("res://scripts/dev/screenshot.gd"))
