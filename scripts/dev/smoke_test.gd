@@ -29,7 +29,7 @@ func _run() -> void:
 	# --- 2. force one creature, click-shot it ---
 	var e: Node = _force_enemy(game)
 	var hp0: float = e.health
-	game._show_shot(e.to_global(Vector2(0, -70)), 1)  # torso, rig-local
+	game._show_shot(e.to_global(Vector2(0, -6)), 1)  # torso, rig-local
 	if e.health >= hp0:
 		_fail("shot did no damage")
 		return
@@ -54,14 +54,15 @@ func _run() -> void:
 		return
 	_ok("seafire burned creature (%.1f -> %.1f)" % [hp2, e.health])
 	# --- 5. mine zone (original defense8 strip: y 258-282) ---
+	game.fire_pools.clear()
+	game.blasts.clear()
 	Globals.ar_player[Globals.PD0 + 8] = 10
 	e = _force_enemy(game)
-	e.position = Vector2(240, 262)
+	e.position = Vector2(240, 270)
 	var m0: float = Globals.ar_player[Globals.PD0 + 8]
-	for i in 30:
+	for i in 40:
 		if Globals.ar_player[Globals.PD0 + 8] < m0:
 			break
-		e.position = Vector2(240, 262)
 		game._tick()
 	if Globals.ar_player[Globals.PD0 + 8] >= m0:
 		_fail("mine never triggered")
@@ -125,7 +126,7 @@ func _run() -> void:
 	var tgt: Node = _force_enemy(g2)
 	var hpw: float = tgt.health
 	var ammo0: float = Globals.ar_player[Globals.PW0 + 4]
-	g2._show_shot(tgt.to_global(Vector2(0, -70)), 1)
+	g2._show_shot(tgt.to_global(Vector2(0, -6)), 1)
 	if Globals.ar_player[Globals.PWP1] != 4:
 		_fail("main weapon did not stay equipped")
 		return
@@ -140,7 +141,7 @@ func _run() -> void:
 	var tgt2: Node = _force_enemy(g2)
 	var hp4: float = tgt2.health
 	Globals.ar_player[Globals.PWP2] = 6  # gatling as alt
-	g2._show_shot(tgt2.to_global(Vector2(0, -70)), 2)
+	g2._show_shot(tgt2.to_global(Vector2(0, -6)), 2)
 	if Globals.ar_player[Globals.PWP2] != 6 or tgt2.health >= hp4:
 		_fail("alt weapon flow broken")
 		return
@@ -198,7 +199,7 @@ func _soak() -> void:
 	var c2: Node = _force_enemy(game)
 	c2.position = Vector2(240, 190)
 	var hp3: float = c2.health
-	var aim: Vector2 = c2.to_global(Vector2(0, -70))
+	var aim: Vector2 = c2.to_global(Vector2(0, -6))
 	game._show_shot(aim, 1)
 	if c2.health >= hp3:
 		_fail("creature at defense line not clickable (reported bug)")
@@ -232,3 +233,4 @@ func _force_enemy(game: Node) -> Node:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+

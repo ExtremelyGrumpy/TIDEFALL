@@ -1,4 +1,4 @@
-extends Control
+﻿extends Control
 ## HUD at the ORIGINAL's exact placements (from the SWF):
 ##   weapon_1 (91,1) 60x18, weapon_2 (154,1) 60x18
 ##   total_defense_bar (2,15) 20x4 x4 scale, time_bar (226,15) 20x4 x4 scale
@@ -52,9 +52,8 @@ func _weapon_panel(pos: Vector2, widx: int, reload_t: float, font: Font) -> void
 		return
 	var w: Array = Globals.WEAPONS[widx]
 	var ammo: float = Globals.ar_player[Globals.PW0 + widx]
-	# 60x18 panel (original weapon_1/2 char 628)
-	draw_rect(Rect2(pos.x, pos.y, 60, 18), Color(0, 0, 0, 0.5))
-	draw_rect(Rect2(pos.x, pos.y, 60, 18), Color("7df2c0", 0.35), false, 1.0)
+	# original weapon panel art (char 628, 60x18)
+	draw_texture(load("res://original/art/weapon_hud_1.png"), pos)
 	var short: String = w[0].split(" ")[0]
 	draw_string(font, pos + Vector2(3, 8), short, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("e6f2ee"))
 	draw_string(font, pos + Vector2(34, 8), "%d" % int(ammo), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("ffe9a8"))
@@ -73,3 +72,4 @@ func _over_enemy(m: Vector2) -> bool:
 		if e.has_method("part_at") and e.part_at(m) != "":
 			return true
 	return false
+

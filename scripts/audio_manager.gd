@@ -1,6 +1,6 @@
 extends Node
-## Audio manager — all-new synthesized ocean/abyss sounds, same functional slots
-## as the original (weapon fires, reloads, creature voices, foley, music cues).
+## Audio manager — plays the ORIGINAL All Hallow's Eve sounds (extracted from
+## the SWF: 74 mp3s + raw-PCM wavs), semantic names, random variants supported.
 
 var _sfx := {}
 var _music := {}
@@ -19,13 +19,13 @@ func begin_threaded_load() -> void:
 	if _loading_started:
 		return
 	_loading_started = true
-	var dir := DirAccess.open("res://audio")
+	var dir := DirAccess.open("res://original/audio")
 	if dir == null:
 		return
 	for f in dir.get_files():
-		if f.ends_with(".wav"):
-			_pending.append("res://audio/" + f)
-			ResourceLoader.load_threaded_request("res://audio/" + f)
+		if f.ends_with(".mp3") or f.ends_with(".wav"):
+			_pending.append("res://original/audio/" + f)
+			ResourceLoader.load_threaded_request("res://original/audio/" + f)
 
 func load_progress() -> float:
 	if _pending.is_empty():
@@ -39,34 +39,16 @@ func load_progress() -> float:
 func finish_load() -> void:
 	for path in _pending:
 		var stream: AudioStream = ResourceLoader.load_threaded_get(path)
-		if stream is AudioStreamWAV:
-			var name := path.get_file().get_basename()
-			if FileAccess.file_exists(path.get_basename() + ".loop"):
+		if stream == null:
+			continue
+		var name := path.get_file().get_basename()
+		if name.begins_with("music_"):
+			if stream is AudioStreamMP3:
 				stream = stream.duplicate()
-				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				stream.loop_begin = 0
-				stream.loop_end = stream.data.size() / 2
+				stream.loop = true
 			_music[name] = stream
-			_sfx[name] = stream
+		_sfx[name] = stream
 	_pending.clear()
-
-func _load_dir() -> void:
-	var dir := DirAccess.open("res://audio")
-	if dir == null:
-		return
-	for f in dir.get_files():
-		if f.ends_with(".wav"):
-			var path := "res://audio/" + f
-			var stream: AudioStream = load(path)
-			if stream is AudioStreamWAV:
-				if FileAccess.file_exists(path.get_basename() + ".loop"):
-					stream = stream.duplicate()
-					stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-					stream.loop_begin = 0
-					var bytes: PackedByteArray = stream.data
-					stream.loop_end = bytes.size() / 2  # 16-bit mono samples
-				_music[f.get_basename()] = stream
-			_sfx[f.get_basename()] = stream
 
 func sfx(name: String, vol_db := 0.0, pitch_jitter := 0.0) -> void:
 	if Globals.gbl_sound_effects != 1 or not _sfx.has(name):
@@ -79,6 +61,17 @@ func sfx(name: String, vol_db := 0.0, pitch_jitter := 0.0) -> void:
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+
+## plays a random variant: sfx_random("voice_0_") -> voice_0_0 .. voice_0_N
+func sfx_random(prefix: String, vol_db := 0.0, pitch_jitter := 0.0) -> void:
+	var options: Array = []
+	for name in _sfx:
+		if name.begins_with(prefix):
+			options.append(name)
+	if options.is_empty():
+		return
+	options.sort()
+	sfx(options[randi() % options.size()], vol_db, pitch_jitter)
 
 func music(name: String) -> void:
 	if _current_music == name and _music_player.playing:

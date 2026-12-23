@@ -74,10 +74,8 @@ func _build() -> void:
 
 	left.add_child(_action_btn("SAVE GAME", func():
 		Globals.save_game()
-		Audio.sfx("save_chime")
 		desc.text = "Your game has been saved."))
 	left.add_child(_action_btn("BEGIN ASSAULT %d" % (Globals.gbl_level + 1), func():
-		Audio.sfx("level_up")
 		main._start_level()))
 
 	# ---- weapon column at the original x/y ----
@@ -126,14 +124,14 @@ func _weapon_row(q: int) -> Control:
 	var affordable: bool = Globals.ar_player[Globals.PMON] >= w[1]
 	var buy := _mini_btn("BUY" if not owned else "OWNED", not owned and affordable, func():
 		# original button 782 (UI gate is the affordability check, kept verbatim)
-		Audio.sfx("buy")
+		Audio.sfx("cue_weapon_buy")
 		Globals.ar_player[Globals.PMON] -= w[1]
 		Globals.ar_player[Globals.PW0 + q] = w[2]
 		_hover_weapon(q))
 	row.add_child(buy)
 	var main_b := _mini_btn("MAIN", owned and Globals.ar_player[Globals.PWP1] != q, func():
 		# original button 794
-		Audio.sfx("click")
+		Audio.sfx("cue_gun_select")
 		var p: Array = Globals.ar_player
 		if p[Globals.PWP2] == q:
 			var t1: int = p[Globals.PWP1]
@@ -149,7 +147,7 @@ func _weapon_row(q: int) -> Control:
 	row.add_child(main_b)
 	var alt_b := _mini_btn("ALT", owned and Globals.ar_player[Globals.PWP2] != q, func():
 		# original button 786
-		Audio.sfx("click")
+		Audio.sfx("cue_gun_select")
 		var p: Array = Globals.ar_player
 		if p[Globals.PWP1] == q:
 			var t1: int = p[Globals.PWP2]
@@ -195,7 +193,7 @@ func _defense_row(q: int) -> Control:
 		var affordable: bool = p[Globals.PMON] >= d[1]
 		var buy := _mini_btn("BUY", affordable, func():
 			# original button 766
-			Audio.sfx("buy")
+			Audio.sfx("cue_defense_buy")
 			Globals.ar_player[Globals.PMON] -= d[1]
 			if q < Globals.PDAR - Globals.PD0:
 				Globals.ar_player[Globals.PD0 + q] = d[2]
@@ -208,7 +206,7 @@ func _defense_row(q: int) -> Control:
 	elif q < 7 and Globals.repair_cost(q) > 0 and p[Globals.PMON] > 0:
 		var rep := _mini_btn("REPAIR", true, func():
 			# original button 772 (full or partial repair)
-			Audio.sfx("repair")
+			Audio.sfx("cue_defense_repair")
 			var cost: int = Globals.repair_cost(q)
 			if p[Globals.PMON] >= cost:
 				p[Globals.PMON] -= cost
@@ -259,3 +257,7 @@ func _hover_defense_repair(q: int) -> void:
 func _process(_d: float) -> void:
 	if money_label:
 		money_label.text = "$ %d" % int(Globals.ar_player[Globals.PMON])
+
+
+
+

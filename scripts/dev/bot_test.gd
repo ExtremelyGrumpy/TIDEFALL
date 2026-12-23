@@ -1,5 +1,5 @@
-extends Node
-## Bot playtest: plays TIDEFALL like a player through 3 full waves —
+﻿extends Node
+## Bot playtest: plays TIDEFALL like a player through 3 full waves â€”
 ## auto-aims at the topmost living creature each tick and fires the main gun,
 ## buys upgrades between waves, until the upkeep->game cycle proves itself.
 ## Run:  Godot --headless --path . -- --bot
@@ -34,7 +34,7 @@ func _run() -> void:
 				if e.health > 0 and (target == null or e.position.y < target.position.y):
 					target = e
 			if target != null:
-				game._show_shot(target.to_global(Vector2(0, -70)), 1)
+				game._show_shot(target.to_global(Vector2(0, -6)), 1)
 				shots += 1
 			game._tick()
 			if safeguard % 200 == 0:
@@ -62,3 +62,4 @@ func _run() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+

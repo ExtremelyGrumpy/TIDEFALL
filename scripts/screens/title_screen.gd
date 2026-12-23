@@ -6,11 +6,14 @@ var panel: Control = null
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := preload("res://scripts/world/background.gd").new()
-	bg.detail = Globals.opt_detail
-	add_child(bg)
+	# original title screen art (char 880, frame with the title fully lit)
+	var art := TextureRect.new()
+	art.texture = load("res://original/art/title_25.png")
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.stretch_mode = TextureRect.STRETCH_KEEP
+	add_child(art)
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.35)
+	shade.color = Color(0, 0, 0, 0.2)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	_build()
@@ -169,4 +172,5 @@ func _build_info(text: String) -> void:
 	panel.add_child(l)
 	panel.add_child(_spacer(10))
 	_btn("BACK", _build)
+
 

@@ -7,6 +7,7 @@ var is_win := false
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := preload("res://scripts/world/background.gd").new()
+	# (original title art is layered by the shade below; keep the world bg)
 	bg.detail = Globals.opt_detail
 	add_child(bg)
 	var shade := ColorRect.new()
@@ -69,4 +70,5 @@ func _action(parent: Control, text: String, action: Callable) -> void:
 		Audio.sfx("click")
 		action.call())
 	parent.add_child(b)
+
 
