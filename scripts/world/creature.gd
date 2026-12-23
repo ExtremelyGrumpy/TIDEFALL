@@ -4,15 +4,16 @@
 ## _width/_height math (size factor x distance shrink), so creatures rise huge
 ## out of the surf and dwindle as they close on the boathouse.
 
-# rig-local hit rects (priority order matters on overlap: head > body > arms > legs > tail)
+# rig-local hit rects — generous like the original's button hit areas, no dead zones
+# (priority order matters on overlap: head > body > arms > legs > tail)
 const HIT_RECTS := {
-	"head": Rect2(-18, -92, 36, 34),
-	"body": Rect2(-20, -58, 40, 58),
-	"arm_left": Rect2(-40, -58, 22, 46),
-	"arm_right": Rect2(18, -58, 22, 46),
-	"leg_left": Rect2(-24, 0, 20, 46),
-	"leg_right": Rect2(4, 0, 20, 46),
-	"tail": Rect2(14, -8, 38, 50),
+	"head": Rect2(-26, -104, 52, 48),
+	"body": Rect2(-30, -58, 60, 60),
+	"arm_left": Rect2(-52, -62, 26, 56),
+	"arm_right": Rect2(26, -62, 26, 56),
+	"leg_left": Rect2(-30, 0, 27, 52),
+	"leg_right": Rect2(3, 0, 27, 52),
+	"tail": Rect2(16, -14, 44, 64),
 }
 const PART_ORDER := ["head", "body", "arm_left", "arm_right", "leg_left", "leg_right", "tail"]
 const FEET_LOCAL := 42.0   # zone-test point (mid-legs), like step_test
@@ -44,9 +45,10 @@ var speak_timer := 0
 var wound_stage := {}           # part -> 0..2
 var game: Node = null           # set by spawner
 
-# rig is drawn ~194 local px tall; this constant matches the original's on-screen
-# proportions (creatures ~80-125 px at spawn, ~35-55 px at the defense line)
-const RIG_SCALE := 0.27
+# rig drawn ~194 local px tall; the ORIGINAL assembled zombie is 28x42 px at
+# scale 1 (from the SWF), so on-screen height = 42 * size * vis.
+# 42 / 194 = 0.216 reproduces that exactly.
+const RIG_SCALE := 0.216
 
 func setup(type: int, g: Node) -> void:
 	enemy_type = type

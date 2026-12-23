@@ -53,15 +53,15 @@ func _run() -> void:
 		_fail("seafire did no damage")
 		return
 	_ok("seafire burned creature (%.1f -> %.1f)" % [hp2, e.health])
-	# --- 5. mine zone ---
+	# --- 5. mine zone (original defense8 strip: y 258-282) ---
 	Globals.ar_player[Globals.PD0 + 8] = 10
 	e = _force_enemy(game)
-	e.position = Vector2(240, 350)
+	e.position = Vector2(240, 262)
 	var m0: float = Globals.ar_player[Globals.PD0 + 8]
 	for i in 30:
 		if Globals.ar_player[Globals.PD0 + 8] < m0:
 			break
-		e.position = Vector2(240, 350)
+		e.position = Vector2(240, 262)
 		game._tick()
 	if Globals.ar_player[Globals.PD0 + 8] >= m0:
 		_fail("mine never triggered")
@@ -163,6 +163,17 @@ func _soak() -> void:
 		if i % 120 == 0:
 			await _frames(1)
 	_ok("soak: 600 logic ticks with %d creatures" % game.enemies_node.get_child_count())
+	# regression for the reported bug: creatures clustered at the defense line
+	# (y ~185-230) must be clickable, else the wave can never be cleared
+	var c2: Node = _force_enemy(game)
+	c2.position = Vector2(240, 190)
+	var hp3: float = c2.health
+	var aim: Vector2 = c2.to_global(Vector2(0, -70))
+	game._show_shot(aim, 1)
+	if c2.health >= hp3:
+		_fail("creature at defense line not clickable (reported bug)")
+		return
+	_ok("soak: creature at defense line clickable (%.0f -> %.0f)" % [hp3, c2.health])
 	# win path: jump to final level and clear it
 	main.start_new_game()
 	await _frames(2)

@@ -3,7 +3,7 @@ extends Node
 ## All frame-based timing runs at a fixed 30 Hz logic tick (see game.gd).
 
 const FPS := 30
-const STAGE := Vector2(550, 400)
+const STAGE := Vector2(500, 400)  # exact All Hallow's Eve stage size
 
 # --- ar_player indices (exact) ---
 const PPTS := 0   # points

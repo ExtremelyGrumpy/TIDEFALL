@@ -31,8 +31,8 @@ var tracers: Array = []      # {from, to, life}
 var ichors: Array = []       # {pos, vel, life}
 
 # zone rects (original defense7 / defense8 hitTest areas)
-const URCHIN_RECT := Rect2(170, 245, 140, 95)
-const MINE_RECT := Rect2(50, 335, 450, 75)
+const URCHIN_RECT := Rect2(134, 213, 271, 49)   # defense7 art bounds (270,237 271x49)
+const MINE_RECT := Rect2(134, 258, 251, 24)    # defense8 art bounds (259,269 251x17)
 const MINE_RADIUS := 45.0
 const CHARGE_RADIUS := 55.0
 const FIRE_RADIUS := 45.0
@@ -47,7 +47,8 @@ func _ready() -> void:
 	enemies_node = Node2D.new()
 	add_child(enemies_node)
 	player = PlayerDraw.new()
-	player.position = Vector2(player_x, 112)  # stands on the lighthouse gallery
+	player.position = Vector2(player_x, 68)  # original player placement (250, 67.8)
+	player.scale = Vector2(0.42, 0.42)  # original player art is 14x32 px on screen
 	add_child(player)
 	fx_node = _Fx.new()
 	fx_node.game = self
@@ -119,10 +120,10 @@ func _reload_weapons() -> void:
 
 func _move_player() -> void:
 	var m := get_global_mouse_position()
-	if m.x < player_x - 40 and player_x > 222:
+	if m.x < player_x - 40 and player_x > 225:
 		player_x -= 1.0
 		player_facing = -1
-	elif m.x > player_x + 40 and player_x < 260:
+	elif m.x > player_x + 40 and player_x < 275:
 		player_x += 1.0
 		player_facing = 1
 	else:
@@ -166,7 +167,7 @@ func _input(event: InputEvent) -> void:
 		Audio.sfx("empty", -4.0, 0.1)
 		return
 	# suicide easter egg (original DefineButton2_310)
-	if m.distance_to(player.position + Vector2(0, -34)) < 24.0:
+	if m.distance_to(player.position + Vector2(0, -12)) < 14.0:
 		var widx: int = Globals.ar_player[Globals.PWP1 + (weapon_fired - 1) * 2]
 		if widx < 7:
 			Globals.gbl_suicide = 1
@@ -190,7 +191,7 @@ func _show_shot(m: Vector2, wf: int) -> void:
 	if p[Globals.PW0 + widx] == 0:
 		p[Globals.PRW1 + (wf - 1) * 2] = 0
 	Audio.sfx("fire_%d" % widx, -2.0, 0.08)
-	var tip := player.position + Vector2(24.0 * (1 if m.x >= player_x else -1), -30)
+	var tip := player.position + Vector2(10.0 * (1 if m.x >= player_x else -1), -12)
 	if widx < 7:
 		tracers.append({"from": tip, "to": m, "life": 0.16})
 		# hit test enemies, topmost depth first (later children draw on top)
@@ -302,4 +303,5 @@ class _Mist extends Node2D:
 		for i in 5:
 			var a := 0.10 - i * 0.015
 			draw_rect(Rect2(0, 200 + i * 40, W, 60), Color(0.75, 0.85, 0.88, a))
+
 
