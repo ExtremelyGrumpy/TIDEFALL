@@ -1,11 +1,12 @@
-extends Control
-## Upkeep shed — port of the original shop (frame 165 + buttons 766/772/782/786/794):
+﻿extends Control
+## Upkeep shed â€” port of the original shop (frame 165 + buttons 766/772/782/786/794):
 ## buy weapons/defenses, repair walls, assign main/alt weapons, save game.
 
 var main: Node = null
 var desc: Label
 var grid: Control
 var money_label: Label
+var ui_root: Control = null
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -19,15 +20,17 @@ func _ready() -> void:
 	_build()
 
 func _build() -> void:
-	for c in get_children():
-		if c is ColorRect:
-			continue
-		c.queue_free()
+	# rebuild ONLY the UI layer - the world background must survive
+	if is_instance_valid(ui_root):
+		ui_root.queue_free()
+	ui_root = Control.new()
+	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(ui_root)
 	var root := VBoxContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.position = Vector2(20, 8)
 	root.add_theme_constant_override("separation", 4)
-	add_child(root)
+	ui_root.add_child(root)
 
 	var head := HBoxContainer.new()
 	root.add_child(head)
@@ -261,3 +264,4 @@ func _hover_defense_repair(q: int) -> void:
 func _process(_d: float) -> void:
 	if money_label:
 		money_label.text = "$ %d" % int(Globals.ar_player[Globals.PMON])
+

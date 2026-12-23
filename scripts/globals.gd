@@ -193,7 +193,8 @@ func load_save() -> bool:
 	var pa = data["ar_player"]
 	ar_player = new_player_array()
 	for i in mini(pa.size(), AR_LEN):
-		ar_player[i] = pa[i] if typeof(pa[i]) in [TYPE_INT, TYPE_FLOAT] else -1
+		var v = pa[i]
+		ar_player[i] = int(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else -1
 	return true
 
 func save_options() -> void:

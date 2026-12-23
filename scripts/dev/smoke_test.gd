@@ -115,10 +115,40 @@ func _run() -> void:
 		_fail("save file missing")
 		return
 	_ok("shop: bought whaling gun + shutters, saved game")
+	# --- 8b. full weapon flow: equip bought gun as MAIN, fire it in-game ---
+	Globals.ar_player[Globals.PWP1] = 4  # whaling gun main
+	Globals.ar_player[Globals.PWP2] = -1
+	main._start_level()
+	await _frames(3)
+	var g2: Node = main.current
+	g2.set_process(false)
+	var tgt: Node = _force_enemy(g2)
+	var hpw: float = tgt.health
+	var ammo0: float = Globals.ar_player[Globals.PW0 + 4]
+	g2._show_shot(tgt.to_global(Vector2(0, -70)), 1)
+	if Globals.ar_player[Globals.PWP1] != 4:
+		_fail("main weapon did not stay equipped")
+		return
+	if Globals.ar_player[Globals.PW0 + 4] != ammo0 - 1:
+		_fail("bought weapon did not consume its own ammo")
+		return
+	if tgt.health >= hpw:
+		_fail("bought weapon did no damage")
+		return
+	_ok("weapon flow: whaling gun main, ammo %d->%d, dmg %.0f->%.0f" % [ammo0, Globals.ar_player[Globals.PW0 + 4], hpw, tgt.health])
+	# --- 8c. alt weapon via weapon_fired=2 ---
+	var tgt2: Node = _force_enemy(g2)
+	var hp4: float = tgt2.health
+	Globals.ar_player[Globals.PWP2] = 6  # gatling as alt
+	g2._show_shot(tgt2.to_global(Vector2(0, -70)), 2)
+	if Globals.ar_player[Globals.PWP2] != 6 or tgt2.health >= hp4:
+		_fail("alt weapon flow broken")
+		return
+	_ok("alt weapon flow: gatling fired via wf=2")
 	# --- 9. next level ---
 	main._start_level()
 	await _frames(3)
-	if Globals.gbl_level != 2:
+	if Globals.gbl_level < 2:
 		_fail("level did not advance")
 		return
 	_ok("level 2 started, mist alpha %.2f" % main.current.mist.modulate.a)
