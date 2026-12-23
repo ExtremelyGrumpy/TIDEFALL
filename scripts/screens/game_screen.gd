@@ -81,6 +81,13 @@ func _tick() -> void:
 	_reload_weapons()
 	_move_player()
 	_auto_repair()
+	# original show_hud(): game over when the 7 blocking defenses sum to 0
+	var def_sum := 0.0
+	for q in 7:
+		if Globals.ar_player[Globals.PD0 + q] >= 0:
+			def_sum += Globals.ar_player[Globals.PD0 + q]
+	if def_sum == 0:
+		Globals.gbl_game_over = 1
 	if Globals.gbl_level_timer > 0:
 		Globals.gbl_level_timer -= 1
 		_create_new_enemy()
@@ -239,8 +246,10 @@ func check_area_effects(e) -> void:
 			e.health -= Globals.WEAPONS[7][4] / 5.0
 			ichor_at(feet + Vector2(0, -10), 0.6, Color(0.4, 1.0, 0.7))
 	for b in blasts:
-		var r := MINE_RADIUS if b["kind"] == "mine" else CHARGE_RADIUS
-		if feet.distance_to(b["pos"]) < r:
+		# original: mine blasts hit 9/10 per frame, depth-charge blasts 10/10
+		var chance := 9.0 if b["kind"] == "mine" else 10.0
+		var r: float = MINE_RADIUS if b["kind"] == "mine" else CHARGE_RADIUS
+		if feet.distance_to(b["pos"]) < r and randf() * 10.0 < chance:
 			e.health -= Globals.WEAPONS[8][4] / 10.0
 			ichor_at(feet + Vector2(0, -10), 0.6)
 

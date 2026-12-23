@@ -1,12 +1,21 @@
 ﻿extends Control
-## Upkeep shed â€” port of the original shop (frame 165 + buttons 766/772/782/786/794):
-## buy weapons/defenses, repair walls, assign main/alt weapons, save game.
+## Upkeep Shed — rebuilt on the ORIGINAL's exact screen layout (from the SWF):
+##   weap_0..8 rows at x 258.4, y 39.0..176.2 (17.05 px apart)
+##   def_0..9  rows at x 258.4, y 232.4..384.1 (16.85 px apart)
+##   left panel: tally (upkeep_money/points/level/kills), item_description,
+##   save + begin-next-assault controls.
+## Behaviors are verbatim ports of buttons 766/772/782/786/794/778.
 
 var main: Node = null
 var desc: Label
-var grid: Control
 var money_label: Label
 var ui_root: Control = null
+
+const ROW_X := 258.4
+const WEP_Y0 := 39.0
+const WEP_DY := 17.05
+const DEF_Y0 := 232.4
+const DEF_DY := 16.85
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -14,7 +23,7 @@ func _ready() -> void:
 	bg.detail = 0
 	add_child(bg)
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.5)
+	shade.color = Color(0, 0, 0, 0.45)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	_build()
@@ -26,104 +35,92 @@ func _build() -> void:
 	ui_root = Control.new()
 	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ui_root)
-	var root := VBoxContainer.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.position = Vector2(20, 8)
-	root.add_theme_constant_override("separation", 4)
-	ui_root.add_child(root)
+	var font := ThemeDB.fallback_font
 
-	var head := HBoxContainer.new()
-	root.add_child(head)
+	# ---- left panel: tally + description + controls ----
+	var left := VBoxContainer.new()
+	left.position = Vector2(12, 30)
+	left.custom_minimum_size = Vector2(200, 0)
+	left.add_theme_constant_override("separation", 6)
+	ui_root.add_child(left)
+
 	var title := Label.new()
 	title.text = "UPKEEP SHED"
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", Color("7df2c0"))
-	head.add_child(title)
+	left.add_child(title)
+
 	money_label = Label.new()
-	money_label.add_theme_font_size_override("font_size", 20)
+	money_label.add_theme_font_size_override("font_size", 18)
 	money_label.add_theme_color_override("font_color", Color("ffe9a8"))
-	head.add_child(money_label)
+	left.add_child(money_label)
+
+	var p: Array = Globals.ar_player
 	var tally := Label.new()
-	tally.text = "  next assault #%d of %d   |   game kills %d" % [
-		Globals.gbl_level + 1, Globals.win_levels(), Globals.ar_player[Globals.PGKL]]
+	tally.text = "Money:      $%d\nPoints:     %d\nLevel:      %d/%d\nLevel kills: %d\nGame kills:  %d" % [
+		int(p[Globals.PMON]), int(p[Globals.PPTS]), Globals.gbl_level,
+		Globals.win_levels(), int(p[Globals.PLKL]), int(p[Globals.PGKL])]
 	tally.add_theme_font_size_override("font_size", 12)
 	tally.add_theme_color_override("font_color", Color("bfe8dc"))
-	head.add_child(tally)
+	left.add_child(tally)
 
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 24)
-	root.add_child(cols)
-
-	# ---- weapons column ----
-	var wc := VBoxContainer.new()
-	wc.add_theme_constant_override("separation", 2)
-	cols.add_child(wc)
-	wc.add_child(_header("WEAPONS", "cost | clip | dmg"))
-	for q in 9:
-		wc.add_child(_weapon_row(q))
-
-	# ---- defenses column ----
-	var dc := VBoxContainer.new()
-	dc.add_theme_constant_override("separation", 2)
-	cols.add_child(dc)
-	dc.add_child(_header("DEFENSES", "power | cost"))
-	for q in 10:
-		dc.add_child(_defense_row(q))
-
-	# ---- description + actions ----
 	desc = Label.new()
 	desc.text = ""
-	desc.add_theme_font_size_override("font_size", 12)
+	desc.add_theme_font_size_override("font_size", 11)
 	desc.add_theme_color_override("font_color", Color("bfe8dc"))
-	desc.custom_minimum_size = Vector2(1050, 44)
+	desc.custom_minimum_size = Vector2(210, 90)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(desc)
+	left.add_child(desc)
 
-	var actions := HBoxContainer.new()
-	root.add_child(actions)
-	actions.add_child(_action_btn("SAVE GAME", func():
+	left.add_child(_action_btn("SAVE GAME", func():
 		Globals.save_game()
 		Audio.sfx("save_chime")
 		desc.text = "Your game has been saved."))
-	actions.add_child(_action_btn("BEGIN ASSAULT %d" % (Globals.gbl_level + 1), func():
+	left.add_child(_action_btn("BEGIN ASSAULT %d" % (Globals.gbl_level + 1), func():
 		Audio.sfx("level_up")
 		main._start_level()))
-	var note := Label.new()
-	note.text = "the tide rises..."
-	note.add_theme_font_size_override("font_size", 11)
-	note.add_theme_color_override("font_color", Color(1, 1, 1, 0.4))
-	actions.add_child(note)
 
-func _header(txt: String, cols: String) -> Control:
-	var h := HBoxContainer.new()
-	var l := Label.new()
-	l.text = txt
-	l.add_theme_font_size_override("font_size", 15)
-	l.add_theme_color_override("font_color", Color("e6f2ee"))
-	l.custom_minimum_size = Vector2(190, 0)
-	h.add_child(l)
-	var r := Label.new()
-	r.text = cols
-	r.add_theme_font_size_override("font_size", 10)
-	r.add_theme_color_override("font_color", Color(1, 1, 1, 0.4))
-	h.add_child(r)
-	return h
+	# ---- weapon column at the original x/y ----
+	var wcol := VBoxContainer.new()
+	wcol.position = Vector2(ROW_X - 130, WEP_Y0 - 4)
+	wcol.add_theme_constant_override("separation", 0)
+	ui_root.add_child(wcol)
+	var wh := Label.new()
+	wh.text = "WEAPONS            cost/clip/dmg"
+	wh.add_theme_font_size_override("font_size", 10)
+	wh.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	wcol.add_child(wh)
+	for q in 9:
+		wcol.add_child(_weapon_row(q))
+
+	# ---- defense column at the original x/y ----
+	var dcol := VBoxContainer.new()
+	dcol.position = Vector2(ROW_X - 130, DEF_Y0 - 4)
+	dcol.add_theme_constant_override("separation", 0)
+	ui_root.add_child(dcol)
+	var dh := Label.new()
+	dh.text = "DEFENSES              power/cost"
+	dh.add_theme_font_size_override("font_size", 10)
+	dh.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	dcol.add_child(dh)
+	for q in 10:
+		dcol.add_child(_defense_row(q))
 
 func _weapon_row(q: int) -> Control:
 	var w: Array = Globals.WEAPONS[q]
 	var owned: bool = Globals.ar_player[Globals.PW0 + q] != -1
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", 3)
 	var name_l := Label.new()
 	name_l.text = w[0]
-	name_l.custom_minimum_size = Vector2(150, 0)
-	name_l.add_theme_font_size_override("font_size", 12)
+	name_l.custom_minimum_size = Vector2(120, 15)
+	name_l.add_theme_font_size_override("font_size", 10)
 	name_l.add_theme_color_override("font_color", Color("e6f2ee") if owned else Color(1, 1, 1, 0.45))
 	row.add_child(name_l)
 	var stats := Label.new()
-	stats.text = "$%d | %d | %d" % [w[1], w[2], w[4]]
-	stats.custom_minimum_size = Vector2(110, 0)
-	stats.add_theme_font_size_override("font_size", 11)
+	stats.text = "$%d/%d/%d" % [w[1], w[2], w[4]]
+	stats.custom_minimum_size = Vector2(78, 15)
+	stats.add_theme_font_size_override("font_size", 9)
 	stats.add_theme_color_override("font_color", Color("ffe9a8"))
 	row.add_child(stats)
 	var affordable: bool = Globals.ar_player[Globals.PMON] >= w[1]
@@ -133,7 +130,6 @@ func _weapon_row(q: int) -> Control:
 		Globals.ar_player[Globals.PMON] -= w[1]
 		Globals.ar_player[Globals.PW0 + q] = w[2]
 		_hover_weapon(q))
-	buy.tooltip_text = "Buy the %s." % w[0]
 	row.add_child(buy)
 	var main_b := _mini_btn("MAIN", owned and Globals.ar_player[Globals.PWP1] != q, func():
 		# original button 794
@@ -178,20 +174,20 @@ func _defense_row(q: int) -> Control:
 	var p: Array = Globals.ar_player
 	var cur: float = p[Globals.PD0 + q]
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", 3)
 	var name_l := Label.new()
 	name_l.text = d[0]
-	name_l.custom_minimum_size = Vector2(150, 0)
-	name_l.add_theme_font_size_override("font_size", 12)
+	name_l.custom_minimum_size = Vector2(120, 15)
+	name_l.add_theme_font_size_override("font_size", 10)
 	name_l.add_theme_color_override("font_color", Color("e6f2ee") if cur != -1 else Color(1, 1, 1, 0.45))
 	row.add_child(name_l)
 	var stats := Label.new()
 	if cur != -1:
-		stats.text = "%d | repair $%d" % [int(ceil(cur)), Globals.repair_cost(q)]
+		stats.text = "%d | rep$%d" % [int(ceil(cur)), Globals.repair_cost(q)]
 	else:
 		stats.text = "+%d | $%d" % [d[2], d[1]]
-	stats.custom_minimum_size = Vector2(150, 0)
-	stats.add_theme_font_size_override("font_size", 11)
+	stats.custom_minimum_size = Vector2(78, 15)
+	stats.add_theme_font_size_override("font_size", 9)
 	stats.add_theme_color_override("font_color", Color("ffe9a8"))
 	row.add_child(stats)
 
@@ -226,24 +222,23 @@ func _defense_row(q: int) -> Control:
 		rep.mouse_entered.connect(func(): _hover_defense_repair(q))
 		rep.mouse_exited.connect(func(): desc.text = "")
 	else:
-		var ok := _mini_btn("OK", false, func(): pass)
-		row.add_child(ok)
+		row.add_child(_mini_btn("OK", false, func(): pass))
 	return row
 
 func _mini_btn(text: String, enabled: bool, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.disabled = not enabled
-	b.custom_minimum_size = Vector2(64, 22)
-	b.add_theme_font_size_override("font_size", 10)
+	b.custom_minimum_size = Vector2(52, 15)
+	b.add_theme_font_size_override("font_size", 9)
 	b.pressed.connect(action)
 	return b
 
 func _action_btn(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 40)
-	b.add_theme_font_size_override("font_size", 15)
+	b.custom_minimum_size = Vector2(0, 34)
+	b.add_theme_font_size_override("font_size", 13)
 	b.pressed.connect(func():
 		Audio.sfx("click")
 		action.call())
@@ -264,4 +259,3 @@ func _hover_defense_repair(q: int) -> void:
 func _process(_d: float) -> void:
 	if money_label:
 		money_label.text = "$ %d" % int(Globals.ar_player[Globals.PMON])
-
