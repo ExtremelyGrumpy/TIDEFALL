@@ -1,0 +1,30 @@
+; Engine configuration file.
+; TIDEFALL - a reskin of "All Hallow's Eve" (2004) logic for Godot 4
+; Sea creatures assault a boathouse at the base of an ocean cliff.
+
+config_version=5
+
+[application]
+
+config/name="TIDEFALL"
+config/description="Defend a cliff-base boathouse from the tide of the deep. Logic-faithful port of All Hallow's Eve (2004)."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+
+Globals="*res://scripts/globals.gd"
+Audio="*res://scripts/audio_manager.gd"
+
+[display]
+
+window/size/viewport_width=1100
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=1

@@ -1,0 +1,8 @@
+# Godot
+.godot/
+*.import
+
+# downloaded engine + captures
+_godot/
+
+# user save location is user://, nothing else local
